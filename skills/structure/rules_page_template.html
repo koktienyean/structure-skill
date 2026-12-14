@@ -1,0 +1,576 @@
+<title>/*TITLE*/</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap">
+<style>
+/* The structure page look. This block is the only place that types colour codes. */
+:root {
+  --sp-font: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --sp-mono: "Atkinson Hyperlegible Mono", "Cascadia Mono", Consolas, monospace;
+  --sp-bar: #1f2626; --sp-on-bar: #ffffff; --sp-on-bar-dim: #b9c4c0; --sp-bar-hover: #2c3634;
+  --sp-bar-gradient: linear-gradient(135deg, #1f2626 0%, #134e4a 55%, #166534 100%);
+  --sp-primary: #166534; --sp-primary-strong: #134e4a; --sp-on-primary: #ffffff; --sp-accent: #5eb8a2;
+  --sp-ink: #262626; --sp-muted: #5b6662; --sp-bg: #f6f8f7; --sp-surface: #ffffff; --sp-line: #dfe5e3;
+  --sp-ok: #1e8e4e; --sp-wait: #c98a00; --sp-error: #c8372d; --sp-act: #1f5fae; --sp-off: #7a8590;
+  --sp-cat-1: #1d4ed8; --sp-cat-2: #15803d; --sp-cat-3: #c2410c; --sp-cat-4: #6d28d9; --sp-cat-5: #0e7490; --sp-cat-6: #be185d;
+  --sp-shadow: rgba(0, 0, 0, .12);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --sp-primary: #5eb8a2; --sp-primary-strong: #7fcab7; --sp-on-primary: #0f1a19;
+  --sp-ink: #e6ebea; --sp-muted: #9aa7a2; --sp-bg: #141a19; --sp-surface: #1c2422; --sp-line: #2b3533; --sp-shadow: rgba(0, 0, 0, .45); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --sp-primary: #5eb8a2; --sp-primary-strong: #7fcab7; --sp-on-primary: #0f1a19;
+  --sp-ink: #e6ebea; --sp-muted: #9aa7a2; --sp-bg: #141a19; --sp-surface: #1c2422; --sp-line: #2b3533; --sp-shadow: rgba(0, 0, 0, .45); color-scheme: dark; }
+:root {
+  --sp-hover: color-mix(in srgb, var(--sp-ink) 6%, var(--sp-surface));
+  --sp-line-strong: color-mix(in srgb, var(--sp-ink) 30%, var(--sp-surface));
+  --sp-primary-tint: color-mix(in srgb, var(--sp-primary) 12%, var(--sp-surface));
+  --sp-ok-tint: color-mix(in srgb, var(--sp-ok) 14%, var(--sp-surface)); --sp-ok-text: color-mix(in srgb, var(--sp-ok) 70%, var(--sp-ink));
+  --sp-wait-tint: color-mix(in srgb, var(--sp-wait) 14%, var(--sp-surface)); --sp-wait-text: color-mix(in srgb, var(--sp-wait) 70%, var(--sp-ink));
+  --sp-error-tint: color-mix(in srgb, var(--sp-error) 14%, var(--sp-surface)); --sp-error-text: color-mix(in srgb, var(--sp-error) 70%, var(--sp-ink));
+  --sp-act-tint: color-mix(in srgb, var(--sp-act) 14%, var(--sp-surface)); --sp-act-text: color-mix(in srgb, var(--sp-act) 70%, var(--sp-ink));
+  --sp-off-tint: color-mix(in srgb, var(--sp-off) 14%, var(--sp-surface)); --sp-off-text: color-mix(in srgb, var(--sp-off) 70%, var(--sp-ink));
+}
+:where(html) { background: var(--sp-bg); }
+
+/* Rule states are lamps: follows = ok, broken = error, no test = wait, test not run = off, checked by reading = act. */
+.l-pass { --lamp: var(--sp-ok); --lamp-tint: var(--sp-ok-tint); --lamp-text: var(--sp-ok-text); }
+.l-broken { --lamp: var(--sp-error); --lamp-tint: var(--sp-error-tint); --lamp-text: var(--sp-error-text); }
+.l-notest { --lamp: var(--sp-wait); --lamp-tint: var(--sp-wait-tint); --lamp-text: var(--sp-wait-text); }
+.l-notrun { --lamp: var(--sp-off); --lamp-tint: var(--sp-off-tint); --lamp-text: var(--sp-off-text); }
+.l-reading { --lamp: var(--sp-act); --lamp-tint: var(--sp-act-tint); --lamp-text: var(--sp-act-text); }
+.l-deleted { --lamp: var(--sp-line-strong); --lamp-tint: var(--sp-hover); --lamp-text: var(--sp-muted); }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sp-bg); color: var(--sp-ink); font: 400 15px/1.55 var(--sp-font); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 24px; }
+@media (min-width: 700px) { .wrap { padding-left: 32px; padding-right: 32px; } }
+.wrap > * { min-width: 0; } /* the wide drawing scrolls inside its frame, never the page */
+h1, h2, h3 { font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: 32px; line-height: 1.15; letter-spacing: -0.01em; }
+h2 { font-size: 22px; line-height: 1.25; }
+h3 { font-size: 17px; line-height: 1.3; }
+a, .linkbtn { color: var(--sp-primary); text-underline-offset: 2px; }
+a:hover, .linkbtn:hover { color: var(--sp-primary-strong); }
+:focus-visible { outline: 2px solid var(--sp-primary); outline-offset: 2px; }
+.lede { max-width: 68ch; color: var(--sp-muted); font-size: 17px; margin: 8px 0 0; }
+header { display: grid; gap: 4px; }
+
+/* key numbers */
+.keys { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; font-size: 13px; color: var(--sp-muted); }
+.keys .total { font: 600 30px/1 var(--sp-font); color: var(--sp-ink); font-variant-numeric: tabular-nums; margin-right: -14px; }
+.keys b { font-variant-numeric: tabular-nums; color: var(--sp-ink); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--lamp); }
+.seg { fill: var(--lamp); }
+.s-none { fill: var(--sp-line); }
+
+/* diagram */
+figure, .panel, .sugg-list, .lanes, .card, .extra > div, .ask { background: var(--sp-surface); border: 1px solid var(--sp-line); border-radius: 10px; }
+figure { margin: 0; padding: 10px 10px 12px; }
+.scroll { overflow-x: auto; }
+#diagram { display: block; width: 100%; min-width: 760px; height: auto; color: var(--sp-line-strong); font-family: var(--sp-font); }
+figcaption { font-size: 13px; color: var(--sp-muted); padding: 8px 6px 0; max-width: 90ch; }
+figcaption b { color: var(--sp-ink); font-weight: 600; }
+.band { font: 600 12px var(--sp-font); fill: var(--sp-muted); }
+.edge { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: .6; }
+.nbox { fill: var(--sp-surface); stroke: var(--sp-line-strong); stroke-width: 1.2; }
+.nbox.draft { stroke-dasharray: 5 4; }
+.nname { font: 600 15px var(--sp-font); fill: var(--sp-ink); }
+.ntag { font: 600 11px var(--sp-font); fill: var(--sp-muted); }
+.nsteps { font-size: 11px; fill: var(--sp-muted); }
+.ninfo { font-size: 12px; fill: var(--sp-ink); }
+.node { cursor: pointer; outline: none; }
+.node:hover .nbox { stroke: var(--sp-primary); stroke-width: 1.8; }
+.node:focus-visible .nbox { stroke: var(--sp-primary); stroke-width: 3; }
+.elabel { opacity: 0; pointer-events: none; }
+.elabel rect { fill: var(--sp-surface); stroke: currentColor; stroke-width: .8; }
+.elabel text { font-size: 10.5px; fill: var(--sp-ink); }
+/* selection */
+#diagram.picked .node { opacity: .3; }
+#diagram.picked .node.me, #diagram.picked .node.rel { opacity: 1; }
+#diagram.picked .node.me .nbox { stroke: var(--sp-primary); stroke-width: 3; }
+#diagram.picked .edge { opacity: .12; }
+#diagram.picked .edge.out { opacity: 1; stroke: var(--sp-primary); stroke-width: 2.2; color: var(--sp-primary); }
+#diagram.picked .edge.in { opacity: 1; stroke: var(--sp-act); stroke-width: 2.2; stroke-dasharray: 6 4; color: var(--sp-act); }
+#diagram.picked .elabel.on { opacity: 1; }
+
+/* part panel */
+.panel { display: grid; gap: 14px; padding: 16px 18px; }
+.panel p { margin: 0; max-width: 80ch; }
+.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.links h3 { margin-bottom: 6px; }
+.links ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.links li { margin: 2px 0; }
+.k-out { color: var(--sp-primary); font-weight: 600; } .k-in { color: var(--sp-act-text); font-weight: 600; }
+.hint { color: var(--sp-muted); font-size: 14px; }
+
+/* functions */
+.fns { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 4px 16px; font-size: 14px; }
+.fns > * { min-width: 0; }
+.fn summary, div.fn { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 4px; align-items: baseline; padding: 3px 0; }
+.fn summary { cursor: pointer; list-style: none; }
+.fn summary::-webkit-details-marker { display: none; }
+.fn summary span:nth-child(2) { text-decoration: underline dotted var(--sp-muted); }
+.fn-state { color: var(--sp-muted); font-size: 12.5px; white-space: nowrap; }
+.fn-more { padding: 2px 0 8px 16px; font-size: 13px; overflow-wrap: anywhere; }
+.fn-more ul { margin: 4px 0 0; padding-left: 16px; }
+.how { color: var(--sp-muted); font-size: 13px; overflow-wrap: anywhere; }
+.cat summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.cat table { border-collapse: collapse; font-size: 13px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.cat th, .cat td { border-bottom: 1px solid var(--sp-line); padding: 9px 12px; text-align: left; vertical-align: top; }
+.cat th { font-weight: 600; color: var(--sp-muted); }
+.also { margin: 4px 0 0; font-size: 13px; color: var(--sp-muted); }
+
+/* suggestions */
+.sugg { display: grid; gap: 10px; }
+.sugg > * { min-width: 0; }
+.sugg-list { display: grid; gap: 14px; align-content: start; max-height: 520px; overflow-y: auto; padding: 12px; }
+.sugg-list h3 { font-size: 17px; }
+.prop { border-top: 1px solid var(--sp-line); padding: 6px 0; font-size: 14px; }
+.prop > summary { cursor: pointer; list-style: none; }
+.prop > summary::-webkit-details-marker { display: none; }
+.prop .rid { margin-right: 8px; }
+.prop .more { padding: 6px 0 4px; display: block; overflow-wrap: anywhere; color: var(--sp-muted); }
+.chip b { font-variant-numeric: tabular-nums; }
+
+/* filters and buttons: 32 px, radius 6, the selected one in the primary tint */
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--sp-bg); padding-block: 10px; border-bottom: 1px solid var(--sp-line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--sp-bg); }
+.controls input { flex: 1 1 220px; min-width: 0; height: 32px; font: 400 14px var(--sp-font); padding: 0 10px; border: 1px solid var(--sp-line-strong); border-radius: 6px; background: var(--sp-surface); color: var(--sp-ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip, .ask-btns button { height: 32px; font: 600 13px var(--sp-font); padding: 0 12px; border-radius: 6px; border: 1px solid var(--sp-line-strong); background: var(--sp-surface); color: var(--sp-ink); cursor: pointer; }
+.chip[aria-pressed="true"], .ask-btns button:not(.alt) { background: var(--sp-primary-tint); border-color: var(--sp-primary); color: var(--sp-primary); }
+.ask-btns button:disabled { opacity: .5; cursor: default; }
+.linkbtn { font: inherit; background: none; border: 0; cursor: pointer; text-decoration: underline; padding: 0; }
+
+/* rules */
+.group { display: grid; gap: 6px; }
+.group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-top: 8px; }
+.code, .rid, code { font-family: var(--sp-mono); font-size: .9em; }
+.code { color: var(--sp-muted); }
+details.rule { background: var(--sp-surface); border: 1px solid var(--sp-line); border-left: 4px solid var(--lamp); border-radius: 10px; }
+details.rule > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 78px 1fr auto; gap: 4px 12px; align-items: baseline; padding: 9px 12px; }
+details.rule > summary::-webkit-details-marker { display: none; }
+details.rule > summary:focus-visible { outline-offset: -2px; }
+.rid { color: var(--sp-muted); }
+.short { min-width: 0; overflow-wrap: anywhere; }
+.pill { display: inline-flex; gap: 6px; align-items: center; padding: 2px 10px 2px 8px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: var(--lamp-tint); color: var(--lamp-text); }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--lamp); }
+.more { padding: 0 12px 12px 102px; display: grid; gap: 6px; font-size: 14px; }
+.more .full { overflow-wrap: anywhere; }
+.more .full::before { content: "Agreed wording: "; color: var(--sp-muted); }
+.more .how, .more .rel { color: var(--sp-muted); font-size: 13px; overflow-wrap: anywhere; }
+details.rule.deleted { opacity: .55; } details.rule.deleted .short { text-decoration: line-through; }
+code { background: var(--sp-hover); padding: 0 4px; border-radius: 4px; }
+@media (max-width: 600px) {
+  details.rule > summary { grid-template-columns: 1fr auto; } .rid { grid-column: 1 / -1; }
+  .more { padding-left: 12px; }
+}
+.empty { color: var(--sp-muted); padding: 20px 0; }
+
+/* menu check */
+.menu { display: grid; gap: 16px; }
+.lanes { display: grid; gap: 6px; padding: 12px; }
+.lane { display: grid; grid-template-columns: 130px 1fr; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--sp-line); }
+.lane:first-child { border-top: 0; }
+.lane > span { font: 600 13px var(--sp-font); color: var(--sp-muted); }
+.lane div { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.part { font: 600 13px var(--sp-font); padding: 5px 10px; border-radius: 6px; border: 1px solid var(--sp-line-strong); background: var(--sp-surface); color: var(--sp-ink); }
+.part.new { border-style: dashed; color: var(--sp-primary); cursor: pointer; }
+.part small { font: 400 12px var(--sp-font); color: var(--sp-muted); margin-left: 4px; }
+@media (max-width: 560px) { .lane { grid-template-columns: 1fr; } }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.card { border-style: dashed; padding: 14px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.card.hit { border-style: solid; border-color: var(--sp-primary); background: var(--sp-primary-tint); }
+.card .lay { font: 600 13px var(--sp-font); color: var(--sp-muted); }
+.card p { margin: 0; font-size: 14px; }
+.card .uses { color: var(--sp-muted); font-size: 13px; }
+.card ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--sp-muted); }
+.extra { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; font-size: 13.5px; }
+.extra > div { padding: 12px 14px; min-width: 0; }
+.extra h3 { margin-bottom: 6px; }
+.extra p, .extra ul { margin: 0; color: var(--sp-muted); }
+.extra ul { padding-left: 18px; }
+.mpages { font-size: 13.5px; color: var(--sp-muted); }
+footer { color: var(--sp-muted); font-size: 13px; border-top: 1px solid var(--sp-line); padding-top: 14px; max-width: 86ch; }
+/* ask the advisor: beside the rules on a wide screen, under them on a narrow one */
+.rules-area { display: grid; gap: 20px; align-items: start; }
+.rules-area > * { min-width: 0; }
+@media (min-width: 1000px) { .rules-area { grid-template-columns: minmax(0, 1fr) 340px; }
+  .ask { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; } }
+.ask { padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
+.ask textarea { font: 400 14px var(--sp-font); padding: 8px 10px; border: 1px solid var(--sp-line-strong); border-radius: 6px; background: var(--sp-bg); color: var(--sp-ink); resize: vertical; width: 100%; }
+.ask-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.ask .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ask-out { white-space: pre-wrap; font-size: 14px; overflow-wrap: anywhere; }
+.ask-out:empty { display: none; }
+.habits summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.habits ol { margin: 6px 0 0; padding-left: 20px; font-size: 13.5px; color: var(--sp-muted); display: grid; gap: 4px; }
+.habits b { color: var(--sp-ink); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .node, .edge, .chip { transition: opacity .15s, stroke .15s; } }
+</style>
+<!--MENUBAR-->
+<div class="wrap">
+  <header>
+    <h1>Structure Rules</h1>
+    <p class="lede">The parts of /*NAME*/, how they depend on each other, what each part does, the rules each part must follow, and what is still suggested. Click a part in the drawing. Snapshot: <span id="asof"></span>.</p>
+    <p class="also">/*NAME*/, system structure</p>
+    <p class="also" id="also" hidden></p>
+  </header>
+
+  <div class="keys" id="keys"></div>
+
+  <figure>
+    <div class="scroll"><!--SVG--></div>
+    <figcaption><b>How to read it.</b> Each box is a part of the system. An arrow points from a part to a part it <b>uses</b>; arrows only go down or sideways, never up. Click a box: <span class="k-out">green arrows</span> = what it uses (with the reason), <span class="k-in">blue dashed arrows</span> = who uses it. The bar in each box is its rules: <i class="dot l-pass"></i>follow <i class="dot l-broken"></i>broken today <i class="dot l-notest"></i>no test yet <i class="dot l-reading"></i>checked by reading. Dashed box = not agreed yet.</figcaption>
+  </figure>
+
+  <section class="panel" id="panel" aria-live="polite"></section>
+
+  <section class="menu" id="menu-sec" aria-labelledby="menu-h" hidden>
+    <div><h2 id="menu-h">From the menu: what the structure does not have yet</h2>
+      <p class="lede" id="menu-lede"></p></div>
+    <div class="lanes" id="lanes"></div>
+    <div class="cards" id="cards"></div>
+    <div class="extra" id="extra"></div>
+  </section>
+
+  <section class="sugg" aria-labelledby="sugg-h">
+    <div><h2 id="sugg-h">Suggestions and open work</h2>
+      <p class="lede" id="sugg-lede"></p></div>
+    <div class="chips" id="sugg-chips" role="group" aria-label="Show"></div>
+    <div class="sugg-list" id="sugg-list" tabindex="0"></div>
+  </section>
+
+  <div class="rules-area">
+  <section aria-label="Rules">
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search rules" aria-label="Search rules">
+      <div class="chips" id="chips" role="group" aria-label="Show"></div>
+    </div>
+    <div id="list" style="display:grid; gap:20px; margin-top:12px"></div>
+  </section>
+
+  <aside class="ask" aria-labelledby="ask-h">
+    <h2 id="ask-h">Ask the advisor</h2>
+    <p class="hint">Ask anything about these parts and rules. The answer reads only this page. When the page is updated, press <b>Recheck</b> to ask the same question again.</p>
+    <div id="ask-tools" hidden>
+      <div class="quick" id="ask-quick"></div>
+      <textarea id="ask-q" rows="3" placeholder="e.g. What should I do next?" aria-label="Your question"></textarea>
+      <div class="ask-btns">
+        <button id="ask-go" type="button">Ask</button>
+        <button id="ask-stop" class="alt" type="button" hidden>Stop</button>
+        <button id="ask-again" class="alt" type="button" hidden>Recheck</button>
+      </div>
+    </div>
+    <div id="ask-note" class="hint">Connecting…</div>
+    <div id="ask-out" class="ask-out" aria-live="polite"></div>
+    <details class="habits" id="habits" hidden></details>
+  </aside>
+  </div>
+
+  <footer>Each rule shows a short version first (written to be easy to read). Open a rule to see the agreed wording, which is the real rule, and how it is checked. A function is one main step of a part; its state comes from the code places listed for that step. Suggestions come from each sheet's Proposed changes and wait for the owner until answered. Source: the sheets in the folder <code>/*FOLDER*/</code>. A rule changes only with the owner's answer, written in <code>Decisions.md</code>; rule numbers are never reused.</footer>
+</div>
+
+<script>
+const DATA = /*DATA*/[];
+const MENU = /*MENU*/{};
+const SITE = /*SITE*/{};
+const ASOF = "/*ASOF*/";
+const STATES = {
+  pass: "Code follows it", broken: "Broken today", notest: "No test yet",
+  notrun: "Test not run yet", reading: "Checked by reading", deleted: "Deleted",
+};
+const ORDER = ["pass", "broken", "notest", "notrun", "reading"];
+const byCode = Object.fromEntries(DATA.map(s => [s.code, s]));
+const byTitle = Object.fromEntries(DATA.map(s => [s.title, s]));
+const sheetOf = Object.fromEntries(DATA.flatMap(s => s.rules.map(r => [r.id, s])));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+const live = s => s.rules.filter(r => r.state !== "deleted");
+const usedBy = code => DATA.filter(s => s.uses.some(u => byTitle[u.name] && byTitle[u.name].code === code));
+const refsTo = id => DATA.flatMap(s => s.rules.filter(r => r.refs.includes(id)).map(r => r.id));
+const nextWords = n => ({ "owner locks": "the owner agrees the sheet", "scan": "finish checking the code", "rule tests": "write the rule tests",
+  "owner decides": "the owner decides the findings, then the code is fixed", "done": "nothing, it is done" }[n] || n);
+
+let state = { sheet: null, show: "all", q: "" };
+try { const saved = JSON.parse(localStorage.getItem("rulesmap") || "{}"); if (saved.show) state.show = saved.show; } catch (e) {}
+
+function keys() {
+  const all = DATA.flatMap(live);
+  const c = Object.fromEntries(ORDER.map(k => [k, all.filter(r => r.state === k).length]));
+  const locked = DATA.filter(s => s.agreed && s.agreed !== "no").length;
+  document.getElementById("asof").textContent = ASOF;
+  document.getElementById("keys").innerHTML = `<span class="total">${all.length}</span><span>rules, ${locked} of ${DATA.length} parts agreed</span>` +
+    ORDER.filter(k => c[k]).map(k => `<span><i class="dot l-${k}"></i>${STATES[k]} <b>${c[k]}</b></span>`).join("") +
+    `<span>Suggestions waiting <b>${DATA.reduce((n, s) => n + s.props.filter(p => p.state === "open").length, 0)}</b></span>`;
+}
+
+function highlight() {
+  const svg = document.getElementById("diagram");
+  svg.classList.toggle("picked", !!state.sheet);
+  const me = state.sheet;
+  const rel = new Set();
+  svg.querySelectorAll(".edge, .elabel").forEach(e => {
+    const out = e.dataset.from === me, inn = e.dataset.to === me;
+    e.classList.toggle("out", out); e.classList.toggle("in", inn);
+    e.classList.toggle("on", out || inn);
+    if (out) rel.add(e.dataset.to); if (inn) rel.add(e.dataset.from);
+  });
+  svg.querySelectorAll(".node").forEach(n => {
+    n.classList.toggle("me", n.dataset.code === me);
+    n.classList.toggle("rel", rel.has(n.dataset.code));
+    n.setAttribute("aria-pressed", String(n.dataset.code === me));
+  });
+}
+
+const FN = { done: ["pass", "Done"], partial: ["notrun", "Partly"], notdone: ["notest", "Not checked"], broken: ["broken", "Breaks a rule"] };
+const linkRules = s => inline(s).replace(/\b[A-Z][A-Z0-9]{1,4}-R\d+\b/g, id => sheetOf[id] ? `<button class="linkbtn" data-goto="${id}">${id}</button>` : id);
+function fnHtml(f) {
+  const [cls, word] = FN[f.state];
+  const more = (f.screens.length ? `<div class="how">On screen: ${f.screens.map(esc).join(" · ")}</div>` : "") +
+    (f.bad.length ? `<ul>${f.bad.map(b => `<li>${linkRules(b.note || "marked as breaking a rule")} <span class="how">${esc(b.place)}</span></li>`).join("")}</ul>` : "");
+  const line = `<i class="dot l-${cls}"></i><span>${esc(f.name)}</span><span class="fn-state">${word}${f.places ? " · " + f.places + " code place" + (f.places > 1 ? "s" : "") : ""}</span>`;
+  return more ? `<details class="fn"><summary>${line}</summary><div class="fn-more">${more}</div></details>` : `<div class="fn">${line}</div>`;
+}
+function tableHtml(c) {
+  return `<details class="cat"><summary>${esc(c.name)} (${c.rows.length})</summary><div class="scroll"><table><thead><tr>${c.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead>` +
+    `<tbody>${c.rows.map(r => `<tr>${r.map(v => `<td>${inline(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
+}
+
+function panel() {
+  const el = document.getElementById("panel");
+  if (!state.sheet) {
+    el.innerHTML = `<p class="hint">Click a part in the drawing to see what it uses, who uses it, and its rules. Or read all ${DATA.flatMap(live).length} rules below.</p>`;
+    return;
+  }
+  const s = byCode[state.sheet];
+  const uses = s.uses.filter(u => byTitle[u.name]);
+  const users = usedBy(s.code);
+  const ext = new Map();
+  live(s).forEach(r => r.refs.forEach(id => { const o = sheetOf[id]; if (o && o.code !== s.code) ext.set(id + r.id, `${r.id} points to <button class="linkbtn" data-goto="${id}">${id}</button> (${esc(o.title)})`); }));
+  live(s).forEach(r => refsTo(r.id).forEach(id => { const o = sheetOf[id]; if (o && o.code !== s.code) ext.set(id + r.id, `<button class="linkbtn" data-goto="${id}">${id}</button> (${esc(o.title)}) points to ${r.id}`); }));
+  el.innerHTML = `<div><h2>${esc(s.title)}</h2><p>${inline(s.oneliner)}</p>
+      <p class="hint">${s.agreed && s.agreed !== "no" ? "Agreed " + esc(s.agreed) : "Not agreed yet"} · next: ${esc(nextWords(s.next))} · ${s.props.filter(p => p.state === "open").length} suggestions waiting.</p></div>
+    ${s.functions.length ? `<div><h3>Functions</h3><div class="fns">${s.functions.map(fnHtml).join("")}</div></div>` : ""}
+    <div class="links">
+      <div><h3 class="k-out">Uses</h3><ul>${uses.length ? uses.map(u => `<li><button class="linkbtn" data-pick="${byTitle[u.name].code}">${esc(u.name)}</button>${u.why ? " · " + esc(u.why) : ""}</li>`).join("") : "<li>nothing; it is the base</li>"}</ul></div>
+      <div><h3 class="k-in">Used by</h3><ul>${users.length ? users.map(o => { const u = o.uses.find(x => x.name === s.title); return `<li><button class="linkbtn" data-pick="${o.code}">${esc(o.title)}</button>${u && u.why ? " · " + esc(u.why) : ""}</li>`; }).join("") : "<li>nobody; it sits on top</li>"}</ul></div>
+      <div><h3>Rules linked to other parts</h3><ul>${ext.size ? [...ext.values()].map(v => `<li>${v}</li>`).join("") : "<li>none</li>"}</ul></div>
+    </div>
+    ${s.catalogs.map(tableHtml).join("")}
+    ${MENU.items ? `<div class="mpages"><b>Its web menu pages</b> (${menuOf(s.title).length}): ${menuOf(s.title).map(i => esc(i.section + " › " + i.label)).join(" · ") || "none in the web menu"}</div>` : ""}`;
+  el.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => pick(b.dataset.pick)));
+  el.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => goto(b.dataset.goto)));
+}
+
+function chips() {
+  const el = document.getElementById("chips");
+  const opts = [["all", "All"], ["broken", "Broken today"], ["pass", "Code follows it"], ["open", "No result yet"], ["reading", "Checked by reading"]];
+  el.innerHTML = opts.map(([k, l]) => `<button class="chip" data-k="${k}" aria-pressed="${state.show === k}">${l}</button>`).join("") +
+    (state.sheet ? ` <button class="chip" id="allparts">Show all parts</button>` : "");
+  el.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
+    state.show = b.dataset.k;
+    try { localStorage.setItem("rulesmap", JSON.stringify({ show: state.show })); } catch (e) {}
+    chips(); list();
+  }));
+  const all = document.getElementById("allparts");
+  if (all) all.addEventListener("click", () => pick(null));
+}
+
+function matches(r) {
+  if (state.show === "open" && !["notest", "notrun"].includes(r.state)) return false;
+  if (!["all", "open"].includes(state.show) && r.state !== state.show) return false;
+  if (state.q && !(r.id + " " + r.short + " " + r.text + " " + r.how).toLowerCase().includes(state.q)) return false;
+  return true;
+}
+
+function how(r) {
+  if (r.kind === "reading") return "Checked by reading the code" + (r.how ? ": " + inline(r.how) : ".");
+  if (r.kind === "todo") return "No test yet.";
+  return (r.kind === "linked" ? "Checked by an existing test: " : "Checked by a test: ") + inline("`" + r.how.replace(/`/g, "") + "`") + (r.date ? ` · last run ${r.date}` : "");
+}
+
+function ruleHtml(r) {
+    const back = refsTo(r.id);
+  const rel = [...r.refs.map(id => `points to <button class="linkbtn" data-goto="${id}">${id}</button>`), ...back.map(id => `<button class="linkbtn" data-goto="${id}">${id}</button> points here`)];
+  return `<details class="rule l-${r.state}${r.state === "deleted" ? " deleted" : ""}" id="r-${esc(r.id)}">
+    <summary><span class="rid">${esc(r.id)}</span><span class="short">${esc(r.short || r.text)}</span><span class="pill l-${r.state}">${STATES[r.state]}</span></summary>
+    <div class="more"><div class="full">${inline(r.text)}</div><div class="how">${how(r)}</div>${r.places.length ? `<div class="how">Marked as breaking it in the code: ${r.places.map(p => esc(p)).join(" · ")}</div>` : ""}${rel.length ? `<div class="rel">Linked rules: ${rel.join(" · ")}</div>` : ""}</div>
+  </details>`;
+}
+
+function list() {
+  const el = document.getElementById("list");
+  const sheets = DATA.filter(s => !state.sheet || s.code === state.sheet);
+  const html = sheets.map(s => {
+    const rules = s.rules.filter(r => (r.state !== "deleted" || state.sheet) && matches(r));
+    if (!rules.length) return "";
+    // A sheet with a Parts table shows its rules under the part each belongs to.
+    const inPart = (s.parts || []).map(p => ({ p, rs: rules.filter(r => p.rules.includes(r.id)) })).filter(g => g.rs.length);
+    const placed = new Set(inPart.flatMap(g => g.rs.map(r => r.id)));
+    const rest = rules.filter(r => !placed.has(r.id));
+    const body = !inPart.length ? rules.map(ruleHtml).join("") :
+      inPart.map(g => `<div class="group-head"><h3>${esc(g.p.name)}</h3><span class="code">${g.rs.length}</span><span class="how">${esc(g.p.what)}${g.p.to ? " → " + esc(g.p.to) : ""}</span></div>${g.rs.map(ruleHtml).join("")}`).join("") +
+      (rest.length ? `<div class="group-head"><h3>In no part yet</h3><span class="code">${rest.length}</span></div>${rest.map(ruleHtml).join("")}` : "");
+    return `<div class="group"><div class="group-head"><h2>${esc(s.title)}</h2><span class="code">${rules.length} rule${rules.length > 1 ? "s" : ""}</span></div>${body}</div>`;
+  }).join("");
+  el.innerHTML = html || `<p class="empty">No rule matches. Clear the search or pick "All".</p>`;
+  el.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); goto(b.dataset.goto); }));
+}
+
+function pick(code) {
+  state.sheet = state.sheet === code ? null : code;
+  history.replaceState(null, "", state.sheet ? "#" + state.sheet : location.pathname + location.search);
+  highlight(); panel(); chips(); list(); sugg();
+}
+function goto(id) {
+  const s = sheetOf[id];
+  if (!s) return;
+  if (state.sheet !== s.code) { state.sheet = null; pick(s.code); }
+  state.show = "all"; state.q = ""; document.getElementById("q").value = ""; chips(); list();
+  const d = document.getElementById("r-" + id);
+  if (d) { d.open = true; d.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); d.querySelector("summary").focus(); }
+}
+
+// ---------- suggestions and open work ----------
+const SUGG = [
+  ["open", "Waiting for the owner", "Claude's ideas on a sheet. Nothing here is a rule until the owner says yes."],
+  ["answered", "Answered or built", "Ideas the owner already answered, or that became a rule."],
+  ["note", "Notes and hand-offs", "Other lines under a sheet's Proposed changes: findings, hand-offs, fix order."],
+  ["notyet", "Not on a sheet yet", "Code that fits no step of a sheet, or no sheet at all. Each line becomes a question."],
+  ["question", "Open questions", "Questions for the whole structure, from the README."],
+];
+let suggShow = "open";
+function suggItems(k) {
+  const parts = DATA.filter(s => !state.sheet || s.code === state.sheet);
+  const groups = parts.map(s => {
+    const items = k === "notyet" ? s.notyet.map(t => ({ id: "", short: t, text: t })) : k === "question" ? [] : s.props.filter(p => p.state === k);
+    return { title: s.title, items };
+  });
+  if (!state.sheet) {
+    if (k === "notyet") groups.push({ title: "Fits no sheet", items: SITE.homeless.map(t => ({ id: "", short: t, text: t })) });
+    if (k === "question") groups.push({ title: "Whole structure", items: SITE.questions.map(t => ({ id: "", short: t, text: t })) });
+  }
+  return groups.filter(g => g.items.length);
+}
+const suggCount = k => suggItems(k).reduce((n, g) => n + g.items.length, 0);
+function sugg() {
+  const row = SUGG.find(r => r[0] === suggShow);
+  document.getElementById("sugg-lede").textContent = row[2] + (state.sheet ? " Showing one part." : "");
+  document.getElementById("sugg-chips").innerHTML = SUGG.map(([k, l]) => `<button class="chip" data-s="${k}" aria-pressed="${suggShow === k}">${l} <b>${suggCount(k)}</b></button>`).join("");
+  document.querySelectorAll("#sugg-chips [data-s]").forEach(b => b.addEventListener("click", () => { suggShow = b.dataset.s; sugg(); }));
+  const groups = suggItems(suggShow);
+  const el = document.getElementById("sugg-list");
+  el.innerHTML = groups.map(g => `<div class="group"><div class="group-head"><h3>${esc(g.title)}</h3><span class="code">${g.items.length}</span></div>${g.items.map(p => {
+    const same = p.short === p.text;
+    const head = `${p.id ? `<span class="rid">${esc(p.id)}</span>` : ""}<span class="short">${linkRules(p.short)}</span>`;
+    return same ? `<div class="prop plain">${head}</div>` : `<details class="prop"><summary>${head}</summary><div class="more"><div>${linkRules(p.text)}</div></div></details>`;
+  }).join("")}</div>`).join("") || `<p class="empty">Nothing here.</p>`;
+  el.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); goto(b.dataset.goto); }));
+}
+
+function menuOf(name) { return (MENU.items || []).filter(i => i.to === name); }
+function menuCheck() {
+  const agreed = MENU.items.filter(i => byTitle[i.to]).length;
+  const sugg = MENU.items.filter(i => MENU.suggested.some(p => p.name === i.to)).length;
+  const unsure = MENU.items.filter(i => i.to === "?");
+  document.getElementById("menu-lede").innerHTML = `The web menu has <b>${MENU.items.length}</b> items. <b>${agreed}</b> belong to a part that is already on the structure. ${MENU.suggested.length ? `<b>${sugg}</b> belong to ${MENU.suggested.length} parts the structure does not have yet, shown dashed below. ` : "Every part the menu needs has a sheet. "}<b>${unsure.length}</b> the owner placed outside one sheet (D-133). The sorting is the owner's (D-133, D-285); a part marked ? still waits for the owner.`;
+  const lanes = [["edge", "Edges"], ["flow", "Flows"], ["shared", "Shared parts"], ["foundation", "Foundation"]];
+  document.getElementById("lanes").innerHTML = lanes.map(([k, l]) => `<div class="lane"><span>${l}</span><div>${
+    DATA.filter(s => s.layer === k).map(s => `<span class="part">${esc(s.title)}</span>`).join("") +
+    MENU.suggested.filter(p => p.layer === k).map(p => `<button class="part new" data-card="${esc(p.name)}">${esc(p.name)}<small>new · ${menuOf(p.name).length} pages</small></button>`).join("")}</div></div>`).join("");
+  document.getElementById("cards").innerHTML = MENU.suggested.map(p => {
+    const pages = menuOf(p.name);
+    return `<article class="card" id="card-${esc(p.name)}"><span class="lay">Suggested · ${esc({ edge: "Edge", flow: "Flow", shared: "Shared part", foundation: "Foundation" }[p.layer])}</span>
+      <h3>${esc(p.name)}</h3><p>${esc(p.why)}</p><p class="uses">Would use: ${esc(p.uses)}</p>
+      ${pages.length ? `<ul>${pages.map(i => `<li>${esc(i.section + " › " + i.label)}</li>`).join("")}</ul>` : `<p class="uses">No web menu item yet.</p>`}</article>`;
+  }).join("");
+  document.getElementById("extra").innerHTML = `
+    <div><h3>Placed, but not on one sheet</h3><p>${esc(MENU.unsure)}</p><ul>${unsure.map(i => `<li>${esc(i.section + " › " + i.group + " › " + i.label)}</li>`).join("")}</ul></div>
+    <div><h3>Installed, but not in this menu</h3><p>These parts of the code have no item in the web menu above. Where each belongs:</p><ul>${Object.entries(MENU.nomenu).map(([k, v]) => `<li><b>${esc(k)}</b> → ${esc(v)}</li>`).join("")}</ul></div>
+    ${MENU.dupes.length ? `<div><h3>In the menu twice</h3><p>${MENU.dupes.map(esc).join(" · ")}</p></div>` : ""}`;
+  document.querySelectorAll("[data-card]").forEach(b => b.addEventListener("click", () => {
+    const c = document.getElementById("card-" + b.dataset.card);
+    document.querySelectorAll(".card.hit").forEach(x => x.classList.remove("hit"));
+    c.classList.add("hit");
+    c.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }));
+}
+
+document.querySelectorAll("#diagram .node").forEach(n => {
+  n.addEventListener("click", () => pick(n.dataset.code));
+  n.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(n.dataset.code); } });
+});
+document.getElementById("q").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); list(); });
+keys();
+if (MENU.items) { document.getElementById("menu-sec").hidden = false; menuCheck(); }
+if (SITE.links.length) {
+  const also = document.getElementById("also");
+  also.hidden = false;
+  also.innerHTML = "Also: " + SITE.links.map(l => `<a class="linkbtn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join(" · ");
+}
+if (SITE.habits.length) {
+  const hb = document.getElementById("habits");
+  hb.hidden = false;
+  hb.innerHTML = `<summary>${esc(SITE.habits_title)}</summary><ol>${SITE.habits.map(x => `<li>${x}</li>`).join("")}</ol>`;
+}
+const h = location.hash.slice(1);
+state.sheet = byCode[h] ? h : null;
+highlight(); panel(); chips(); list(); sugg();
+// ---------- ask the advisor (the viewer's own Claude; reads only this page's data) ----------
+const ASK_QUICK = ["What should I do next?", "Which part is most at risk, and why?", "Which suggestion should I answer first?", "What should I recheck, and when?"];
+function askData() {
+  return DATA.map(s => `## ${s.title} (${s.layer}; agreed ${s.agreed || "no"}; next: ${nextWords(s.next)})\n` +
+    live(s).map(r => `${r.id} [${STATES[r.state]}${r.date ? " " + r.date : ""}] ${r.short || r.text.slice(0, 160)}`).join("\n") +
+    s.props.filter(p => p.state === "open").map(p => `\nSuggestion ${p.id}: ${p.short}`).join("")).join("\n\n");
+}
+function askPrompt(q) {
+  return "You advise the owner of " + SITE.name + ", " + SITE.about + ". English is not the owner's first language: " +
+    "short sentences, plain words, no programming words. Answer using only the structure data below (snapshot " + ASOF + "): " +
+    "each part, its next step, each rule with its state, and the suggestions waiting for the owner. Rank by risk: broken rules first, then rules with no test, " +
+    "then parts and suggestions waiting for the owner. Name the part and the rule number for each point. Plain text only: short lines, " +
+    '"- " bullets, no tables, no headings, at most 12 lines. End with one line that starts "Recheck:" saying what to check again, and when.' +
+    "\n\nQuestion: " + q + "\n\nStructure data:\n" + askData();
+}
+(async () => {
+  const note = document.getElementById("ask-note");
+  const sample = window.claude ? await window.claude.use("sample") : null;
+  if (!sample) { note.textContent = "Asking works when this page is opened on claude.ai."; return; }
+  const tools = document.getElementById("ask-tools"), box = document.getElementById("ask-q"), out = document.getElementById("ask-out");
+  const go = document.getElementById("ask-go"), stop = document.getElementById("ask-stop"), again = document.getElementById("ask-again");
+  let ctl = null, last = "";
+  tools.hidden = false;
+  note.textContent = "";
+  async function ask(q, fresh) {
+    q = q.trim();
+    if (!q) return;
+    last = q;
+    ctl = new AbortController();
+    go.disabled = again.disabled = true; stop.hidden = false;
+    out.textContent = "Thinking...";
+    note.textContent = "";
+    try {
+      const { truncated } = await sample(askPrompt(q), { signal: ctl.signal, cache: !fresh,
+        onText: ({ text }) => { out.textContent = text; } });
+      note.textContent = (truncated ? "The answer was cut short; ask a smaller question. " : "") + "Asked: " + q + " · page of " + ASOF;
+      again.hidden = false;
+    } catch (e) {
+      out.textContent = e.code === "refused" ? "" : (e.text || "");
+      if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].includes(e.code)) {
+        tools.hidden = true; note.textContent = "Asking is not allowed in this view.";
+      } else note.textContent = { cancelled: "Stopped.", rate_limited: "Too many questions just now. Try again in a few minutes.",
+        refused: "The advisor would not answer that. Ask it another way.", session_expired: "Please sign in to claude.ai again." }[e.code]
+        || "The answer did not arrive. Press Ask to try again.";
+    } finally { go.disabled = again.disabled = false; stop.hidden = true; }
+  }
+  document.getElementById("ask-quick").innerHTML = ASK_QUICK.map(q => `<button class="chip" type="button">${esc(q)}</button>`).join("");
+  document.querySelectorAll("#ask-quick .chip").forEach(b => b.addEventListener("click", () => { box.value = b.textContent; ask(box.value, false); }));
+  go.addEventListener("click", () => ask(box.value, false));
+  again.addEventListener("click", () => ask(last, true));
+  stop.addEventListener("click", () => ctl && ctl.abort());
+  box.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) ask(box.value, false); });
+})();
+</script>
