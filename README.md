@@ -47,4 +47,5 @@ Free tiers of some advisors may use what you send for training. Never put secret
 | `templates/` | Empty sheet, README and Decisions for a new structure |
 | `structure_check.py` | Checks the whole folder and writes the README dashboard |
 | `rules_page.py` | Builds one HTML page with every rule, from the sheets |
+| `test_run.py` | Runs pytest through a queue, so several sessions do not all test at once (needs pytest) |
 | `data_map.py` | Lists Django model fields and links, for the Data section |
