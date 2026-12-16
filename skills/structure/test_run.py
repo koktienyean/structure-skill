@@ -3,7 +3,9 @@
 Use it in place of `python -m pytest`, from the repo or worktree, with the repo's own Python:
     <venv python> test_run.py tests/structure/test_x.py -q
     python test_run.py --list        who is testing now
-TEST_SLOTS sets how many runs may go at the same time (default 2).
+Runs go in the order they asked. TEST_SLOTS sets how many go at the same time (default 2).
+Long runs (browser tests, test_web_pages*, whole folders) go one at a time, in the last slot, so the
+narrow ones always have another.
 """
 import json
 import os
@@ -37,6 +39,37 @@ def take(path):
     return f
 
 
+def is_long(args):
+    paths = [a.split('::')[0] for a in args if not a.startswith('-') and os.path.exists(a.split('::')[0])]
+    return not paths or any(os.path.isdir(p) or 'test_web_pages' in p or 'browser' in p for p in paths)
+
+
+def ask(pool):
+    """My place in the pool's line: a locked file, named by the time I asked."""
+    while True:
+        path = FOLDER / f'wait-{pool}-{time.time_ns()}-{os.getpid()}.txt'
+        f = take(path)
+        if f:
+            return path, f
+
+
+def someone_before(path, pool):
+    """Whether a live run of that pool asked before me."""
+    mine = path.name.split('-')[2]
+    for other in sorted(FOLDER.glob(f'wait-{pool}-*.txt')):
+        if other.name.split('-')[2] >= mine:
+            return False
+        try:
+            f = take(other)
+            if not f:
+                return True
+            f.close()  # that run died while it waited
+            other.unlink()
+        except OSError:
+            pass  # gone by itself
+    return False
+
+
 def running(slots):
     lines = []
     for n in range(1, slots + 1):
@@ -49,18 +82,23 @@ def running(slots):
     return lines
 
 
-def wait_for_slot(slots, what, pause=5):
+def wait_for_slot(slots, pool, what, pause=2):
     told = False
+    path, place = ask(pool)
     while True:
-        for n in range(1, slots + 1):
+        for n in () if someone_before(path, pool) else slots:
+            if n == slots[-1] > 1 and pool == 'narrow' and someone_before(path, 'long'):
+                continue  # the last slot goes to the long run that asked first
             f = take(FOLDER / f'slot{n}.txt')
             if f:
                 f.truncate(0)
-                f.write(what)
+                f.write(what())
                 f.flush()
+                place.close()
+                path.unlink(missing_ok=True)
                 return n, f
         if not told:
-            print('[test queue] waiting for a free slot. Testing now:', *running(slots), sep='\n  ', flush=True)
+            print('[test queue] waiting for a free slot. Testing now:', *running(max(slots)), sep='\n  ', flush=True)
             told = True
         time.sleep(pause)
 
@@ -71,16 +109,23 @@ def main():
     if sys.argv[1:] == ['--list']:
         print('\n'.join(running(slots)) or 'No test run in the queue.')
         return
-    what = json.dumps({
+    asked = time.time()
+    pool, its_slots = ('long', [slots]) if is_long(sys.argv[1:]) else ('narrow', range(1, slots + 1))
+    n, held = wait_for_slot(its_slots, pool, lambda: json.dumps({
         'pid': os.getpid(), 'since': int(time.time() * 1000), 'at': time.strftime('%H:%M'), 'cwd': os.getcwd(),
         'what': ' '.join(sys.argv[1:])[:600], 'sessionId': os.environ.get('CLAUDE_CODE_SESSION_ID'),
-    })
-    n, held = wait_for_slot(slots, what)  # `held` stays open until this process ends
+    }))  # `held` stays open until this process ends
     # One run per slot, so a database named after the slot never meets another run's.
     os.environ.setdefault('PYTEST_DB_SUFFIX', f'_slot{n}')
-    print(f'[test queue] slot {n}', flush=True)
+    print(f'[test queue] slot {n}, waited {time.time() - asked:.0f} s', flush=True)
     sys.path[0] = os.getcwd()  # as `python -m pytest` does
-    runpy.run_module('pytest', run_name='__main__', alter_sys=True)
+    try:
+        runpy.run_module('pytest', run_name='__main__', alter_sys=True)
+    except SystemExit as end:
+        # Straight out: a library slow to close (.NET: 25 s) would keep the slot for nothing.
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(end.code if isinstance(end.code, int) else int(bool(end.code)))
 
 
 if __name__ == '__main__':
