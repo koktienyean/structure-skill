@@ -5,6 +5,7 @@ Use it in place of `python -m pytest`, from the repo or worktree, with the repo'
     python test_run.py --list        who is testing now
 TEST_SLOTS sets how many runs may go at the same time (default 2).
 """
+import json
 import os
 import runpy
 import sys
@@ -70,7 +71,10 @@ def main():
     if sys.argv[1:] == ['--list']:
         print('\n'.join(running(slots)) or 'No test run in the queue.')
         return
-    what = f'{time.strftime("%H:%M")} {os.getcwd()} | {" ".join(sys.argv[1:])[:600]}'
+    what = json.dumps({
+        'pid': os.getpid(), 'since': int(time.time() * 1000), 'at': time.strftime('%H:%M'), 'cwd': os.getcwd(),
+        'what': ' '.join(sys.argv[1:])[:600], 'sessionId': os.environ.get('CLAUDE_CODE_SESSION_ID'),
+    })
     n, held = wait_for_slot(slots, what)  # `held` stays open until this process ends
     # One run per slot, so a database named after the slot never meets another run's.
     os.environ.setdefault('PYTEST_DB_SUFFIX', f'_slot{n}')

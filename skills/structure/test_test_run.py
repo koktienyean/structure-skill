@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -25,6 +26,8 @@ def _wait(path):
 def test_second_run_waits_and_a_killed_run_frees_its_slot(tmp_path):
     first = _start(tmp_path, 'test_a.py', "import time\ndef test_a():\n    open('a_on','w').close(); time.sleep(120)\n")
     _wait(tmp_path / 'a_on')
+    held = json.loads((tmp_path / 'claude-test-slots' / 'slot1.txt').read_text(encoding='utf-8'))
+    assert held['what'].startswith('test_a.py') and held['pid'], held
     second = _start(tmp_path, 'test_b.py', "import os\ndef test_b():\n    open('b_on','w').close()\n"
                                            "    assert os.environ['PYTEST_DB_SUFFIX'] == '_slot1'\n")
     time.sleep(6)
